@@ -20,6 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include "quantum.h"
 #include "scroll_bridge.h"
+#include "lang1_fn.h"
 
 enum custom_keycodes {
     BTN3_SCRL = KEYBALL_SAFE_RANGE,
@@ -59,7 +60,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_Q         , KC_W       , KC_E        , KC_R         , KC_T          ,                            KC_Y     , KC_U        , KC_I        , KC_O        , KC_P     ,
     LCTL_T(KC_A) ,LSFT_T(KC_S), LALT_T(KC_D), LGUI_T(KC_F) , KC_G          ,                            KC_H     , RGUI_T(KC_J), RALT_T(KC_K), RSFT_T(KC_L), RCTL_T(KC_SCLN),
     KC_Z         , KC_X       , KC_C        , KC_V         , KC_B          ,                            KC_N     , KC_M        , KC_COMM     , KC_DOT      , KC_SLSH  ,
-    KC_LCTL      ,TT(2)       , TT(2)       , LT(3,KC_LNG2), LT(1,KC_LNG1), LT(2, KC_SPC),              KC_BSPC  , LT(2,KC_ENT), LT(2,KC_ENT), LT(2,KC_ENT), LT(2,KC_ENT), KC_PSCR
+    KC_LCTL      ,TT(2)       , TT(2)       , LT(3,KC_LNG2), TD(TD_LANG1_FN), LT(2, KC_SPC),             KC_BSPC  , LT(2,KC_ENT), LT(2,KC_ENT), LT(2,KC_ENT), LT(2,KC_ENT), KC_PSCR
   ),
 
   [1] = LAYOUT_universal(
@@ -91,6 +92,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______  , _______  , _______  , _______  , _______  ,                            _______  , _______  , KC_BTN3  , _______  , _______  ,
     _______  , _______  , _______  , _______  , _______  ,                            _______  , _______  , _______  , _______  , _______  ,
     _______  , _______  , _______  , _______  , _______  , _______  ,      _______  , _______  , _______  , _______  , _______  , _______
+  ),
+
+  // One-shot Fn: numeric positions, above the automatic mouse layer.
+  // Spell out base keys so mouse-layer buttons cannot replace typing here.
+  [LANG1_FN_LAYER] = LAYOUT_universal(
+    KC_Q         , KC_F7       , KC_F8       , KC_F9        , KC_F10        ,                            KC_Y     , KC_U        , KC_I        , KC_O        , KC_P     ,
+    LCTL_T(KC_A) ,LSFT_T(KC_F4), LALT_T(KC_F5), LGUI_T(KC_F6), KC_F12       ,                            KC_H     , RGUI_T(KC_J), RALT_T(KC_K), RSFT_T(KC_L), RCTL_T(KC_SCLN),
+    KC_Z         , KC_F11      , KC_F1       , KC_F2        , KC_F3         ,                            KC_N     , KC_M        , KC_COMM     , KC_DOT      , KC_SLSH  ,
+    KC_LCTL      ,TT(2)        , TT(2)       , LT(3,KC_LNG2) , TD(TD_LANG1_FN), LT(2, KC_SPC),            KC_BSPC  , LT(2,KC_ENT), LT(2,KC_ENT), LT(2,KC_ENT), LT(2,KC_ENT), KC_PSCR
   ),
 };
 // clang-format on

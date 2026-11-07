@@ -19,3 +19,97 @@ See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_to
 ## Special keycodes
 
 See [Special Keycode](../lib/keyball/keycodes.md) file.
+
+## `jjs` keymap: LANG1 and one-shot function keys
+
+The LANG1 thumb has three actions:
+
+- **Single tap:** send LANG1 after the 200 ms tapping decision. Pressing another
+  key completes the pending tap before that key.
+- **Hold:** hold the existing symbols/function layer 1, then release it when the
+  thumb is released. Hold for at least 200 ms before pressing a layer-1 key;
+  a quicker rolling interruption is treated as LANG1, not as a symbols chord.
+- **Double tap:** release both taps within the tapping term to arm one-shot Fn
+  layer 5, without sending LANG1. The next non-modifier key consumes Fn, and
+  ordinary typing then resumes. A tap followed by a hold sends the first LANG1
+  and holds layer 1 instead.
+
+Fn positions are named by their base-layer letters:
+
+| Base position | Fn tap |
+| --- | --- |
+| C, V, B | F1, F2, F3 |
+| S, D, F | F4, F5, F6 |
+| W, E, R | F7, F8, F9 |
+| T | F10 |
+| X | F11 |
+| G | F12 |
+
+X and G are the nearby extra positions for F11/F12. Holding S/D/F still produces
+Shift/Alt/GUI, and holding A still produces Ctrl; right-hand home-row modifiers
+also retain their roles. Modifier presses and held mod-taps do not consume Fn.
+They can be held before or after the double tap:
+
+- Hold A for Ctrl, hold D for Alt, then tap B for **Ctrl+Alt+F3** (Linux console
+  3). Double-tap LANG1 again and tap V with Ctrl+Alt for **Ctrl+Alt+F2** to return
+  to console 2, if that is where the graphical session runs.
+- Hold A for Ctrl, hold S for Shift, then tap D for **Ctrl+Shift+F5**.
+
+When starting home-row holds after arming Fn, let each hold settle for the
+tapping term before the function-key tap. Fn function taps use QMK's native
+one-shot release behavior: the function key is released immediately when the
+one-shot is consumed, even if its physical key remains down.
+
+Unused Fn expires after 5 seconds. Any non-modifier key cancels/consumes it;
+for example, a single LANG1 thumb tap cancels Fn and still sends LANG1. If QMK
+one-shots have been globally disabled, a double tap sends two LANG1 taps instead
+of leaving a persistent Fn layer. Fn layer 5 takes priority over automatic mouse
+layer 4. Numeric layer 2, scroll/settings layer 3, LANG2, and the middle-button
+tap/scroll-hold behavior are unchanged.
+
+### Build without flashing or replacing existing firmware
+
+Run from the QMK firmware checkout whose `keyboards/keyball` points to this
+repository. With the QMK CLI, AVR GCC/binutils, AVR libc, Python dependencies,
+and GNU Make available:
+
+```sh
+qmk compile -kb keyball/keyball39 -km jjs -t hex -e BUILD_DIR=.build-lang1-fn
+```
+
+This checkout also supplies an AVR-only Nix environment and `.venv/bin/qmk`.
+The shell exposes libusb to PyUSB for bootloader discovery when flashing:
+
+```sh
+nix-shell --arg arm false --arg teensy false --run \
+  'qmk compile -kb keyball/keyball39 -km jjs -t hex -e BUILD_DIR=.build-lang1-fn'
+```
+
+The artifact is `.build-lang1-fn/keyball_keyball39_jjs.hex`. Selecting `hex`
+avoids QMK's default copy-to-root step, preserving existing root firmware files.
+The command does not flash. Do not add a `flash` target or use a global clean.
+
+### Native host acceptance tests
+
+The isolated harness uses QMK's existing GoogleTest framework and compiles the
+actual `jjs/lang1_fn.h` with the native tap-dance, mod-tap, and one-shot engine.
+It neither copies the production implementation nor substitutes a state-machine
+mock. It requires GNU Make, host GCC with C++ support, pthreads, and the populated
+QMK `lib/googletest` submodule; no AVR compiler or device is needed.
+
+From the QMK checkout:
+
+```sh
+make -r -R -f builddefs/build_test.mk \
+  TEST=lang1_fn TEST_OUTPUT=lang1_fn \
+  TEST_PATH=keyboards/keyball/keyball39/keymaps/jjs/tests \
+  FULL_TESTS=lang1_fn BUILD_DIR=.build-lang1-fn-tests SILENT=false COLOR=false
+.build-lang1-fn-tests/test/lang1_fn.elf
+```
+
+Coverage includes single/double taps, hold and tap-then-hold, interruptions,
+all twelve function taps, basic and home-row modifier preservation,
+Ctrl+Alt+F3/F2, Ctrl+Shift+F5, release cleanup, timeout, cancellation, and
+globally disabled one-shots. Layer-4 activation before and after arming Fn is
+tested with an overlapping mouse binding; this checks layer priority, not
+physical trackball motion or hardware scrolling.

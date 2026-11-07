@@ -41,3 +41,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #define COMBO_TERM 35
 #define COMBO_MUST_TAP_PER_COMBO
+
+// The Fn dance uses the normal 200 ms tapping term; unused Fn expires safely.
+#define ONESHOT_TIMEOUT 5000
