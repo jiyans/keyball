@@ -67,7 +67,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [1] = LAYOUT_universal(
     KC_F1    , KC_F2      , KC_F3    , KC_F4      , KC_F5,                                   KC_F6      , KC_F7    , KC_F8    , KC_F9    , KC_F10   ,
     KC_ESC   , KC_EXLM    , S(KC_6)  , S(KC_INT3) , S(KC_8),                                 KC_HOME  , KC_PGDN  , KC_PGUP  , KC_END   , KC_SCLN  ,
-    S(KC_EQL), S(KC_LBRC) , S(KC_7)  , S(KC_2)    , S(KC_RBRC),                              KC_LBRC   , S(KC_INT1), KC_COMM  , KC_F11   , KC_F12   ,
+    CW_TOGG  , S(KC_LBRC) , S(KC_7)  , S(KC_2)    , S(KC_RBRC),                              KC_LBRC   , S(KC_INT1), KC_COMM  , KC_F11   , KC_F12   ,
     KC_INT1  , KC_EQL     , S(KC_3)  , KC_LNG2    , _______,                                 _______   , _______  , _______  , KC_LNG2  , KC_RALT  , KC_RGUI, _______
   ),
 

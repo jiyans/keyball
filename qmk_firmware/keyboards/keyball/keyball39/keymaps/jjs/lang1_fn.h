@@ -11,6 +11,25 @@ enum {
     LANG1_FN_LAYER   = 5,
 };
 
+bool caps_word_press_user(uint16_t keycode) {
+    switch (keycode) {
+        case KC_A ... KC_Z:
+        case KC_MINS:
+            add_weak_mods(MOD_BIT(KC_LSFT));
+            return true;
+
+        case KC_1 ... KC_0:
+        case KC_BSPC:
+        case KC_DEL:
+        case KC_UNDS:
+        case TD(TD_LANG1_FN): // Let LANG1 resolve as a layer hold or toggle chord.
+            return true;
+
+        default:
+            return false;
+    }
+}
+
 static uint16_t lang1_fn_press_timer;
 static bool     lang1_fn_hold_active;
 static bool     lang1_fn_arm_on_release;
@@ -41,8 +60,11 @@ static void lang1_fn_finished(tap_dance_state_t *state, void *user_data) {
         lang1_fn_hold_active = true;
         layer_on(LANG1_HOLD_LAYER);
     }
+    if (taps) {
+        caps_word_off(); // A resolved language tap ends the word; a layer hold does not.
+    }
     while (taps--) {
-        tap_code16(KC_LNG1);
+        tap_code(KC_LNG1);
     }
 }
 
@@ -60,8 +82,9 @@ static void lang1_fn_reset(tap_dance_state_t *state, void *user_data) {
         if (is_oneshot_enabled()) {
             set_oneshot_layer(LANG1_FN_LAYER, ONESHOT_OTHER_KEY_PRESSED);
         } else {
-            tap_code16(KC_LNG1);
-            tap_code16(KC_LNG1);
+            caps_word_off();
+            tap_code(KC_LNG1);
+            tap_code(KC_LNG1);
         }
     }
 }

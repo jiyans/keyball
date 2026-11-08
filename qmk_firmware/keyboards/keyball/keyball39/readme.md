@@ -67,6 +67,20 @@ Automatic mouse layer 4 leaves H/J/K/L transparent, so it does not override
 these navigation keys. On the mouse layer, tap I for middle-click or hold I
 while moving the trackball to scroll. K has no separate mouse-button binding.
 
+## `jjs` keymap: Caps Word
+
+Hold LANG1 and tap Z, then release both keys, to toggle Caps Word. LANG1 + A
+remains Escape; LANG1 + Z replaces its previous shifted-equals binding.
+
+Letters are capitalized while digits, underscores, and Backspace continue the
+word. On a US layout, the Space/number layer's B (`-`) types `_` while Caps Word
+is active, so no extra Shift is needed for identifiers such as `SOME_CONSTANT`.
+Space, Enter, other word-ending keys, or five seconds of inactivity end the mode.
+The same LANG1 + Z chord also turns it off explicitly.
+
+LANG1 layer holds preserve Caps Word; a resolved LANG1 language tap ends it.
+Caps Word does not turn on host Caps Lock or convert spaces into underscores.
+
 ## `jjs` keymap: LANG1 and one-shot function keys
 
 The LANG1 thumb has three actions:
@@ -137,6 +151,11 @@ nix-shell --arg arm false --arg teensy false --run \
 The artifact is `.build-lang1-fn/keyball_keyball39_jjs.hex`. Selecting `hex`
 avoids QMK's default copy-to-root step, preserving existing root firmware files.
 The command does not flash. Do not add a `flash` target or use a global clean.
+
+Before flashing, run `avr-size .build-lang1-fn/keyball_keyball39_jjs.elf` in the
+AVR shell. The `text + data` total must not exceed **28,672 bytes** on this
+Caterina board; `bss` is RAM, not flash. The HEX-only target does not enforce
+this size limit.
 
 ### Native host acceptance tests
 
