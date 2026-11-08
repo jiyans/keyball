@@ -44,3 +44,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // The Fn dance uses the normal 200 ms tapping term; unused Fn expires safely.
 #define ONESHOT_TIMEOUT 5000
+
+// Only letter Shift mod-taps get the shorter deadline; nested layer chords resolve early.
+#define JJS_SHIFT_TAPPING_TERM 150
+#define TAPPING_TERM_PER_KEY
+#define PERMISSIVE_HOLD_PER_KEY
+
+// Only Space starts a fresh layer-hold decision after a recent tap.
+#define QUICK_TAP_TERM_PER_KEY

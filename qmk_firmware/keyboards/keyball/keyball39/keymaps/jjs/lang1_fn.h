@@ -34,13 +34,13 @@ static void lang1_fn_each_release(tap_dance_state_t *state, void *user_data) {
 
 static void lang1_fn_finished(tap_dance_state_t *state, void *user_data) {
     uint8_t taps = state->count;
-    if (state->pressed && timer_elapsed(lang1_fn_press_timer) >= lang1_fn_tapping_term()) {
-        // A tap followed by a hold is still LANG1, then the ordinary hold layer.
+    if (state->pressed) {
+        // Timeout or interruption while down is a hold; resolve the layer
+        // before QMK processes the interrupting key, without a timing pause.
         --taps;
         lang1_fn_hold_active = true;
         layer_on(LANG1_HOLD_LAYER);
     }
-    // A quick rolling interruption is a tap, not an accidental symbol layer.
     while (taps--) {
         tap_code16(KC_LNG1);
     }

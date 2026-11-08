@@ -20,15 +20,43 @@ See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_to
 
 See [Special Keycode](../lib/keyball/keycodes.md) file.
 
+## `jjs` keymap: home-row Shift
+
+S and L remain tap-for-letter, hold-for-Shift keys, with a 150 ms hold deadline.
+Completing another key's tap while Shift is still held can resolve the chord
+earlier (QMK per-key permissive hold). A quick rolling letter pair such as `si`
+or `li` remains plain text when S/L is released first, before the hold deadline.
+Pressing another key alone does not immediately activate Shift.
+
+Numeric/Fn Shift mod-taps retain the original 200 ms deadline, while still
+supporting release-aware modifier chords. Other home-row modifiers and LANG1
+also retain their original deadlines.
+
+## `jjs` keymap: Space/layer hold
+
+Space taps still type spaces. Holding it activates layer 2 after the normal
+200 ms deadline, or earlier when another key's tap completes while Space is
+still held. Thus a quick Space-hold + S chord can type `4` without an extra
+pause. Releasing Space first preserves ordinary Space-then-letter typing.
+
+Only this key disables quick-tap repeat: tapping Space and then quickly
+pressing/holding it starts a fresh layer-hold decision rather than forcing
+another space. Two deliberate taps still produce two spaces.
+
+Tap-then-hold no longer auto-repeats spaces; other keys retain their existing
+quick-tap repeat behavior. Shift and LANG1 policies are independent of this change.
+
 ## `jjs` keymap: LANG1 and one-shot function keys
 
 The LANG1 thumb has three actions:
 
-- **Single tap:** send LANG1 after the 200 ms tapping decision. Pressing another
-  key completes the pending tap before that key.
-- **Hold:** hold the existing symbols/function layer 1, then release it when the
-  thumb is released. Hold for at least 200 ms before pressing a layer-1 key;
-  a quicker rolling interruption is treated as LANG1, not as a symbols chord.
+- **Single tap:** release LANG1 to send a language tap after the 200 ms tapping
+  decision. Pressing another key after release completes the pending tap first.
+- **Hold/chord:** hold the existing symbols/function layer 1, then release it
+  when the thumb is released. Another key pressed while LANG1 is still down
+  activates layer 1 immediately; X/B symbol chords need no 200 ms pause.
+  Release LANG1 before typing when you intend a language switch rather than
+  a symbol chord.
 - **Double tap:** release both taps within the tapping term to arm one-shot Fn
   layer 5, without sending LANG1. The next non-modifier key consumes Fn, and
   ordinary typing then resumes. A tap followed by a hold sends the first LANG1

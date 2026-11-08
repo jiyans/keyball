@@ -21,6 +21,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "quantum.h"
 #include "scroll_bridge.h"
 #include "lang1_fn.h"
+#include "tap_hold.h"
 
 enum custom_keycodes {
     BTN3_SCRL = KEYBALL_SAFE_RANGE,
