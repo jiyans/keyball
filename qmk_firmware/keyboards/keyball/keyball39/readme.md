@@ -69,14 +69,15 @@ while moving the trackball to scroll. K has no separate mouse-button binding.
 
 ## `jjs` keymap: Caps Word
 
-Hold LANG1 and tap Z, then release both keys, to toggle Caps Word. LANG1 + A
-remains Escape; LANG1 + Z replaces its previous shifted-equals binding.
+Hold LANG1 and tap the bottom-left key directly below Z (base-layer Ctrl,
+physical position L30), then release both keys, to toggle Caps Word.
+LANG1 + A remains Escape; LANG1 + Z retains its shifted-equals (`+` on US) binding.
 
 Letters are capitalized while digits, underscores, and Backspace continue the
 word. On a US layout, the Space/number layer's B (`-`) types `_` while Caps Word
 is active, so no extra Shift is needed for identifiers such as `SOME_CONSTANT`.
 Space, Enter, other word-ending keys, or five seconds of inactivity end the mode.
-The same LANG1 + Z chord also turns it off explicitly.
+The same LANG1 + bottom-left Ctrl chord also turns it off explicitly.
 
 LANG1 layer holds preserve Caps Word; a resolved LANG1 language tap ends it.
 Caps Word does not turn on host Caps Lock or convert spaces into underscores.
