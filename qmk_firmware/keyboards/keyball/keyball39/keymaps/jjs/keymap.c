@@ -107,6 +107,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 // clang-format on
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == CW_TOGG && record->event.pressed) {
+        const uint8_t mods = get_mods(); // Exclude Caps Word's automatic weak Shift.
+        if (mods & MOD_MASK_SHIFT) {
+            caps_word_off();
+            clear_mods();
+            tap_code(KC_CAPS);
+            register_mods(mods);
+            return false;
+        }
+    }
+
     if (keycode != BTN3_SCRL) {
         return true;
     }

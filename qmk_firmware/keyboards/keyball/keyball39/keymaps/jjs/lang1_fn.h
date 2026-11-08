@@ -15,16 +15,13 @@ static uint16_t lang1_fn_press_timer;
 static bool     lang1_fn_hold_active;
 static bool     lang1_fn_arm_on_release;
 
-static uint16_t lang1_fn_tapping_term(void) {
-    return GET_TAPPING_TERM(TD(TD_LANG1_FN), &(keyrecord_t){0});
-}
-
 static void lang1_fn_each_tap(tap_dance_state_t *state, void *user_data) {
     lang1_fn_press_timer = timer_read();
 }
 
 static void lang1_fn_each_release(tap_dance_state_t *state, void *user_data) {
-    if (state->count == 2 && !state->finished && timer_elapsed(lang1_fn_press_timer) <= lang1_fn_tapping_term()) {
+    // LANG1 uses the global term; only letter Shift has a per-key deadline.
+    if (state->count == 2 && !state->finished && timer_elapsed(lang1_fn_press_timer) <= TAPPING_TERM) {
         // Finish now, but arm only from reset, after this release is processed.
         // Arming on the second press lets the dance itself consume its layer.
         lang1_fn_arm_on_release = true;

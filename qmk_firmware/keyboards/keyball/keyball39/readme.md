@@ -80,6 +80,12 @@ is active, so no extra Shift is needed for identifiers such as `SOME_CONSTANT`.
 Space, Enter, other word-ending keys, or five seconds of inactivity end the mode.
 The same Space + bottom-left Ctrl chord also turns it off explicitly.
 
+Hold S or L as Shift first, then use the same Space + bottom-left key chord to
+toggle ordinary Caps Lock instead. Let the dual-role home-row key resolve as
+Shift before activating the chord. Shift is temporarily removed from the Caps
+Lock tap and restored afterward. Caps Word is turned off; Caps Lock stays on
+across spaces and pauses until the Shift-modified chord is used again.
+
 Holding Space to access the number layer preserves Caps Word; tapping it ends the word.
 Caps Word does not turn on host Caps Lock or convert spaces into underscores.
 
