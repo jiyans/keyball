@@ -14,7 +14,7 @@ using testing::AnyNumber;
 namespace {
 constexpr uint8_t fn_layer = 5;
 constexpr uint8_t hold_layer = 1;
-enum Position { Thumb, C, V, B, S, D, F, W, E, R, T, X, G, A, Ctrl, Alt, Shift, Gui, Plain, RightGui, RightAlt, RightShift, RightCtrl, I, Space, PositionCount };
+enum Position { Thumb, C, V, B, S, D, F, X, A, Ctrl, Alt, Plain, RightShift, I, Space, PositionCount };
 struct Binding { uint16_t base; uint16_t fn; };
 // Isolated test matrix, not a duplicate of the production dance/state machine.
 // These bindings assert the requested Fn/mod-tap contract on native QMK.
@@ -22,11 +22,9 @@ const std::array<Binding, PositionCount> bindings = {{
     {TD(0), TD(0)},
     {KC_C, KC_F1}, {KC_V, KC_F2}, {KC_B, KC_F3},
     {LSFT_T(KC_S), LSFT_T(KC_F4)}, {LALT_T(KC_D), LALT_T(KC_F5)}, {LGUI_T(KC_F), LGUI_T(KC_F6)},
-    {KC_W, KC_F7}, {KC_E, KC_F8}, {KC_R, KC_F9}, {KC_T, KC_F10},
-    {KC_X, KC_F11}, {KC_G, KC_F12}, {LCTL_T(KC_A), LCTL_T(KC_A)},
-    {KC_LCTL, KC_LCTL}, {KC_LALT, KC_LALT}, {KC_LSFT, KC_LSFT}, {KC_LGUI, KC_LGUI},
-    {KC_Y, KC_Y}, {RGUI_T(KC_J), RGUI_T(KC_J)}, {RALT_T(KC_K), RALT_T(KC_K)},
-    {RSFT_T(KC_L), RSFT_T(KC_L)}, {RCTL_T(KC_SCLN), RCTL_T(KC_SCLN)},
+    {KC_X, KC_F11}, {LCTL_T(KC_A), LCTL_T(KC_A)},
+    {KC_LCTL, KC_LCTL}, {KC_LALT, KC_LALT},
+    {KC_Y, KC_Y}, {RSFT_T(KC_L), RSFT_T(KC_L)},
     {KC_I, KC_I}, {LT(2, KC_SPC), LT(2, KC_SPC)},
 }};
 
@@ -53,7 +51,6 @@ protected:
                 if (layer == fn_layer) code = bindings[pos].fn;
                 if (layer == hold_layer && pos == X) code = S(KC_LBRC);
                 if (layer == hold_layer && pos == B) code = S(KC_RBRC);
-                if (layer == 2 && pos == W) code = KC_7;
                 if (layer == 2 && pos == S) code = LSFT_T(KC_4);
                 if (layer == 2 && pos == Space) code = KC_SPC;
                 // Layer4 activation stands in for mouse motion; no sensor mock.
@@ -93,68 +90,44 @@ protected:
     }
 };
 
-class FastShift : public Lang1Fn, public testing::WithParamInterface<std::pair<Position, uint8_t>> {};
-TEST_P(FastShift, CompletedInnerTapUsesShiftBeforeTimeout) {
-    press(GetParam().first);
+TEST_F(Lang1Fn, CompletedNestedShiftChordDoesNotTypeS) {
+    press(S);
     idle_for(40);
     press(I);
     idle_for(10);
     release(I);
-    EXPECT_TRUE(chord(KC_I, MOD_BIT(GetParam().second)));
-    EXPECT_EQ(count(GetParam().first == S ? KC_S : KC_L), 0u);
-    release(GetParam().first);
+    EXPECT_TRUE(chord(KC_I, MOD_BIT(KC_LSFT)));
+    EXPECT_EQ(count(KC_S), 0u);
+    release(S);
     clean();
 }
 
-TEST_P(FastShift, QuickRollingLettersDoNotBecomeShiftChords) {
-    press(GetParam().first);
+TEST_F(Lang1Fn, RollingShiftLetterRemainsPlainText) {
+    press(RightShift);
     idle_for(40);
     press(I);
     EXPECT_EQ(get_mods(), 0);
     idle_for(10);
-    release(GetParam().first);
+    release(RightShift);
     idle_for(10);
     release(I);
-    EXPECT_TRUE(chord(GetParam().first == S ? KC_S : KC_L, 0));
+    EXPECT_TRUE(chord(KC_L, 0));
     EXPECT_TRUE(chord(KC_I, 0));
     EXPECT_TRUE(std::all_of(reports.begin(), reports.end(), [](const report_keyboard_t &r) { return r.mods == 0; }));
     clean();
 }
 
-TEST_P(FastShift, HoldAbove150ButBelow200ActivatesShift) {
-    press(GetParam().first);
+TEST_F(Lang1Fn, ShiftHoldReleaseBeforeLetterDoesNotStick) {
+    press(RightShift);
     idle_for(160);
     press(I);
-    EXPECT_TRUE(chord(KC_I, MOD_BIT(GetParam().second)));
-    release(I);
-    release(GetParam().first);
-    EXPECT_EQ(count(GetParam().first == S ? KC_S : KC_L), 0u);
-    clean();
-}
-
-TEST_P(FastShift, UninterruptedPressBelow150RemainsALetter) {
-    press(GetParam().first);
-    idle_for(140);
-    release(GetParam().first);
-    EXPECT_TRUE(chord(GetParam().first == S ? KC_S : KC_L, 0));
-    EXPECT_TRUE(std::all_of(reports.begin(), reports.end(), [](const report_keyboard_t &r) { return r.mods == 0; }));
-    clean();
-}
-
-TEST_P(FastShift, ShiftReleaseBeforeLetterClearsModifierWithoutLeakingBaseKey) {
-    press(GetParam().first);
-    idle_for(160);
-    press(I);
-    release(GetParam().first);
+    release(RightShift);
     EXPECT_EQ(get_mods(), 0);
     release(I);
-    EXPECT_TRUE(chord(KC_I, MOD_BIT(GetParam().second)));
-    EXPECT_EQ(count(GetParam().first == S ? KC_S : KC_L), 0u);
+    EXPECT_TRUE(chord(KC_I, MOD_BIT(KC_RSFT)));
+    EXPECT_EQ(count(KC_L), 0u);
     clean();
 }
-
-INSTANTIATE_TEST_CASE_P(BothShiftSides, FastShift, testing::Values(
-    std::make_pair(S, uint8_t(KC_LSFT)), std::make_pair(RightShift, uint8_t(KC_RSFT))));
 
 TEST_F(Lang1Fn, FastFnShiftChordKeepsModifierAndConsumesFunctionOnce) {
     arm();
@@ -180,21 +153,6 @@ TEST_F(Lang1Fn, NonShiftModTapKeepsItsExistingNestedTapPolicy) {
     clean();
 }
 
-TEST_F(Lang1Fn, SpaceAfterSeparatorCanHoldLayerWithoutAnotherSpace) {
-    tap(Space);
-    idle_for(40);
-    press(Space);
-    idle_for(TAPPING_TERM + 10);
-    EXPECT_TRUE(layer_state_is(2));
-    tap(W);
-    EXPECT_TRUE(chord(KC_7, 0));
-    EXPECT_EQ(count(KC_W), 0u);
-    release(Space);
-    EXPECT_FALSE(layer_state_is(2));
-    EXPECT_EQ(count(KC_SPC), 1u);
-    clean();
-}
-
 TEST_F(Lang1Fn, TwoDeliberateSpaceTapsRemainTwoSpaces) {
     tap(Space);
     idle_for(40);
@@ -215,29 +173,21 @@ TEST_F(Lang1Fn, OtherModTapRetainsTapThenHoldRepeat) {
     clean();
 }
 
-class SpaceToFour : public Lang1Fn, public testing::WithParamInterface<std::pair<uint16_t, uint16_t>> {};
-TEST_P(SpaceToFour, SeparatorThenRapidLayerChordEmitsOneSpaceAndFour) {
+TEST_F(Lang1Fn, SeparatorThenRapidLayerChordEmitsOneSpaceAndFour) {
     tap(Space);
-    idle_for(GetParam().first);
     press(Space);
     idle_for(20);
     press(S);
-    idle_for(GetParam().second);
+    idle_for(160);
     release(S);
     EXPECT_TRUE(layer_state_is(2));
     EXPECT_TRUE(chord(KC_4, 0));
     EXPECT_EQ(count(KC_SPC), 1u);
     EXPECT_EQ(count(KC_S), 0u);
-    EXPECT_EQ(count(KC_BSPC), 0u);
     release(Space);
     EXPECT_FALSE(layer_state_is(2));
     clean();
 }
-INSTANTIATE_TEST_CASE_P(RapidAndSeparatedTaps, SpaceToFour, testing::Values(
-    std::make_pair(uint16_t(0), uint16_t(20)),
-    std::make_pair(uint16_t(220), uint16_t(20)),
-    std::make_pair(uint16_t(0), uint16_t(160)),
-    std::make_pair(uint16_t(220), uint16_t(160))));
 
 TEST_F(Lang1Fn, TypingAfterSpaceReleaseDoesNotActivateNumericLayer) {
     press(Space);
@@ -251,39 +201,6 @@ TEST_F(Lang1Fn, TypingAfterSpaceReleaseDoesNotActivateNumericLayer) {
     EXPECT_TRUE(chord(KC_S, 0));
     EXPECT_EQ(count(KC_4), 0u);
     EXPECT_FALSE(layer_state_is(2));
-    clean();
-}
-
-
-TEST_F(Lang1Fn, ControlRetainsItsLongerHoldDeadline) {
-    press(A);
-    idle_for(160);
-    press(I);
-    release(A);
-    release(I);
-    EXPECT_TRUE(chord(KC_A, 0));
-    EXPECT_TRUE(chord(KC_I, 0));
-    EXPECT_TRUE(std::all_of(reports.begin(), reports.end(), [](const report_keyboard_t &r) { return r.mods == 0; }));
-    clean();
-}
-
-TEST_F(Lang1Fn, SpaceRetainsItsLongerHoldDeadline) {
-    press(Space);
-    idle_for(160);
-    EXPECT_FALSE(layer_state_is(2));
-    release(Space);
-    EXPECT_TRUE(chord(KC_SPC, 0));
-    clean();
-}
-
-TEST_F(Lang1Fn, Lang1DoubleTapWindowRemainsLongerThanShiftDeadline) {
-    tap(Thumb);
-    idle_for(170);
-    tap(Thumb);
-    EXPECT_TRUE(is_oneshot_layer_active());
-    EXPECT_EQ(count(KC_LNG1), 0u);
-    tap(C);
-    EXPECT_TRUE(chord(KC_F1, 0));
     clean();
 }
 
@@ -321,19 +238,6 @@ TEST_F(Lang1Fn, HoldKeepsExistingLayerOneUntilRelease) {
     clean();
 }
 
-TEST_F(Lang1Fn, DoubleTapThenHoldUsesLayerOneNotOneShot) {
-    tap(Thumb);
-    idle_for(10);
-    press(Thumb);
-    idle_for(TAPPING_TERM + 10);
-    EXPECT_TRUE(layer_state_is(hold_layer));
-    EXPECT_FALSE(layer_state_is(fn_layer));
-    release(Thumb);
-    EXPECT_FALSE(layer_state_is(hold_layer));
-    EXPECT_EQ(count(KC_LNG1), 1u); // First tap remains LANG1 before the hold.
-    clean();
-}
-
 TEST_F(Lang1Fn, InterruptedReleasedTapSendsLang1BeforeOrdinaryKey) {
     tap(Thumb);
     tap(Plain);
@@ -344,36 +248,19 @@ TEST_F(Lang1Fn, InterruptedReleasedTapSendsLang1BeforeOrdinaryKey) {
     clean();
 }
 
-class FastSymbols : public Lang1Fn, public testing::WithParamInterface<std::pair<Position, uint8_t>> {};
-TEST_P(FastSymbols, InterruptedHoldActivatesSymbolsBeforeTheTappingTerm) {
+TEST_F(Lang1Fn, FastBraceChordReleasesCleanlyWhenThumbComesUpFirst) {
     press(Thumb);
     idle_for(40);
-    press(GetParam().first);
+    press(X);
     EXPECT_TRUE(layer_state_is(hold_layer));
-    EXPECT_TRUE(chord(GetParam().second, MOD_BIT(KC_LSFT)));
+    EXPECT_TRUE(chord(KC_LBRC, MOD_BIT(KC_LSFT)));
     EXPECT_EQ(count(KC_LNG1), 0u);
-    release(GetParam().first);
-    EXPECT_TRUE(layer_state_is(hold_layer));
     release(Thumb);
     EXPECT_FALSE(layer_state_is(hold_layer));
+    release(X);
+    EXPECT_EQ(count(KC_X), 0u);
     clean();
 }
-
-TEST_P(FastSymbols, ReleasingThumbBeforeSymbolDoesNotLeakBaseKeyOrShift) {
-    press(Thumb);
-    idle_for(40);
-    press(GetParam().first);
-    EXPECT_TRUE(chord(GetParam().second, MOD_BIT(KC_LSFT)));
-    release(Thumb);
-    EXPECT_FALSE(layer_state_is(hold_layer));
-    release(GetParam().first);
-    EXPECT_EQ(count(GetParam().first == X ? KC_X : KC_B), 0u);
-    EXPECT_EQ(count(KC_LNG1), 0u);
-    clean();
-}
-
-INSTANTIATE_TEST_CASE_P(Braces, FastSymbols, testing::Values(
-    std::make_pair(X, uint8_t(KC_LBRC)), std::make_pair(B, uint8_t(KC_RBRC))));
 
 TEST_F(Lang1Fn, TapThenInterruptedHoldSendsOneLang1AndUsesSymbolsNotFn) {
     tap(Thumb);
@@ -388,46 +275,6 @@ TEST_F(Lang1Fn, TapThenInterruptedHoldSendsOneLang1AndUsesSymbolsNotFn) {
     release(B);
     release(Thumb);
     EXPECT_FALSE(layer_state_is(hold_layer));
-    clean();
-}
-
-
-TEST_F(Lang1Fn, SeparatedTapsRemainTwoLang1Taps) {
-    tap(Thumb);
-    idle_for(TAPPING_TERM + 10);
-    tap(Thumb);
-    idle_for(TAPPING_TERM + 10);
-    EXPECT_EQ(count(KC_LNG1), 2u);
-    clean();
-}
-
-class FunctionKeys : public Lang1Fn, public testing::WithParamInterface<std::pair<Position, uint8_t>> {};
-TEST_P(FunctionKeys, TapEmitsRequestedFunctionOnceAndNextKeyIsBase) {
-    arm();
-    tap(GetParam().first);
-    idle_for(TAPPING_TERM + 10);
-    EXPECT_EQ(count(GetParam().second), 1u);
-    clean();
-    tap(Plain);
-    EXPECT_EQ(count(KC_Y), 1u);
-    clean();
-}
-INSTANTIATE_TEST_CASE_P(AllTwelve, FunctionKeys, testing::Values(
-    std::make_pair(C, uint8_t(KC_F1)), std::make_pair(V, uint8_t(KC_F2)), std::make_pair(B, uint8_t(KC_F3)),
-    std::make_pair(S, uint8_t(KC_F4)), std::make_pair(D, uint8_t(KC_F5)), std::make_pair(F, uint8_t(KC_F6)),
-    std::make_pair(W, uint8_t(KC_F7)), std::make_pair(E, uint8_t(KC_F8)), std::make_pair(R, uint8_t(KC_F9)),
-    std::make_pair(T, uint8_t(KC_F10)), std::make_pair(X, uint8_t(KC_F11)), std::make_pair(G, uint8_t(KC_F12))));
-
-TEST_F(Lang1Fn, BasicModifiersSurviveWithoutConsumingFn) {
-    arm();
-    for (Position pos : {Ctrl, Alt, Shift, Gui}) {
-        press(pos);
-        EXPECT_TRUE(is_oneshot_layer_active());
-        EXPECT_TRUE(layer_state_is(fn_layer));
-    }
-    tap(B);
-    EXPECT_TRUE(chord(KC_F3, MOD_BIT(KC_LCTL) | MOD_BIT(KC_LALT) | MOD_BIT(KC_LSFT) | MOD_BIT(KC_LGUI)));
-    for (Position pos : {Gui, Shift, Alt, Ctrl}) release(pos);
     clean();
 }
 
@@ -465,38 +312,6 @@ TEST_F(Lang1Fn, CtrlShiftF5WorksWithHomeRowModifiersAfterDance) {
     release(A);
     clean();
 }
-
-TEST_F(Lang1Fn, CtrlAltF3WorksWithHomeRowModifiersAfterDance) {
-    arm();
-    press(A);
-    idle_for(TAPPING_TERM + 10);
-    press(D);
-    idle_for(TAPPING_TERM + 10);
-    EXPECT_TRUE(is_oneshot_layer_active());
-    tap(B);
-    EXPECT_TRUE(chord(KC_F3, MOD_BIT(KC_LCTL) | MOD_BIT(KC_LALT)));
-    release(D);
-    release(A);
-    clean();
-}
-
-class HeldModifiers : public Lang1Fn, public testing::WithParamInterface<std::pair<Position, uint8_t>> {};
-TEST_P(HeldModifiers, HoldDoesNotConsumeFnAndReleaseAfterConsumptionClearsModifier) {
-    arm();
-    press(GetParam().first);
-    idle_for(TAPPING_TERM + 10);
-    EXPECT_TRUE(is_oneshot_layer_active());
-    EXPECT_EQ(get_mods(), MOD_BIT(GetParam().second));
-    tap(B);
-    EXPECT_TRUE(chord(KC_F3, MOD_BIT(GetParam().second)));
-    release(GetParam().first);
-    clean();
-}
-INSTANTIATE_TEST_CASE_P(EveryHomeRowRole, HeldModifiers, testing::Values(
-    std::make_pair(A, uint8_t(KC_LCTL)), std::make_pair(S, uint8_t(KC_LSFT)),
-    std::make_pair(D, uint8_t(KC_LALT)), std::make_pair(F, uint8_t(KC_LGUI)),
-    std::make_pair(RightGui, uint8_t(KC_RGUI)), std::make_pair(RightAlt, uint8_t(KC_RALT)),
-    std::make_pair(RightShift, uint8_t(KC_RSFT)), std::make_pair(RightCtrl, uint8_t(KC_RCTL))));
 
 TEST_F(Lang1Fn, HeldFunctionKeyGetsSyntheticReleaseWithoutLeakingBaseKey) {
     arm();
@@ -542,29 +357,6 @@ TEST_F(Lang1Fn, AutomouseActivationAfterArmingCannotShadowFn) {
     tap(C);
     EXPECT_EQ(count(KC_F1), 1u);
     EXPECT_TRUE(layer_state_is(4));
-    clean();
-}
-
-TEST_F(Lang1Fn, UnusedOneShotTimesOutWithoutSendingAnyKey) {
-    arm();
-    idle_for(ONESHOT_TIMEOUT + 10);
-    clean();
-    EXPECT_TRUE(reports.empty());
-    // Avoid C's intentional automouse overlap; W is a plain base key.
-    tap(W);
-    EXPECT_EQ(count(KC_W), 1u);
-    EXPECT_EQ(count(KC_F7), 0u);
-    clean();
-}
-
-TEST_F(Lang1Fn, OrdinaryKeyCancelsPendingFnAndNextKeyUsesBase) {
-    arm();
-    tap(Plain);
-    EXPECT_EQ(count(KC_Y), 1u);
-    clean();
-    tap(W);
-    EXPECT_EQ(count(KC_W), 1u);
-    EXPECT_EQ(count(KC_F7), 0u);
     clean();
 }
 

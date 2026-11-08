@@ -140,11 +140,11 @@ The command does not flash. Do not add a `flash` target or use a global clean.
 
 ### Native host acceptance tests
 
-The isolated harness uses QMK's existing GoogleTest framework and compiles the
-actual `jjs/lang1_fn.h` with the native tap-dance, mod-tap, and one-shot engine.
-It neither copies the production implementation nor substitutes a state-machine
-mock. It requires GNU Make, host GCC with C++ support, pthreads, and the populated
-QMK `lib/googletest` submodule; no AVR compiler or device is needed.
+The isolated harness uses QMK's existing GoogleTest framework and compiles
+`jjs/lang1_fn.h` and `jjs/tap_hold.h` with the native tap-dance, mod-tap, and
+one-shot engine. It neither copies the production implementation nor substitutes
+a state-machine mock. It requires GNU Make, host GCC with C++ support, pthreads,
+and the populated QMK `lib/googletest` submodule; no AVR compiler or device is needed.
 
 From the QMK checkout:
 
@@ -156,9 +156,7 @@ make -r -R -f builddefs/build_test.mk \
 .build-lang1-fn-tests/test/lang1_fn.elf
 ```
 
-Coverage includes single/double taps, hold and tap-then-hold, interruptions,
-all twelve function taps, basic and home-row modifier preservation,
-Ctrl+Alt+F3/F2, Ctrl+Shift+F5, release cleanup, timeout, cancellation, and
-globally disabled one-shots. Layer-4 activation before and after arming Fn is
-tested with an overlapping mouse binding; this checks layer priority, not
-physical trackball motion or hardware scrolling.
+Coverage focuses on LANG1 tap/hold and one-shot transitions, modifier chords and
+release cleanup, mouse-layer priority, and the Shift/Space timing regressions.
+Mouse-layer overlap is activated directly; physical trackball motion and
+hardware scrolling are not simulated. Key mappings are not exhaustively retested.
