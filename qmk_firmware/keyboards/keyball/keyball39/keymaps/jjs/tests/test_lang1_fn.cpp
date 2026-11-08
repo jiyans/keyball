@@ -55,7 +55,7 @@ protected:
                 if (layer == hold_layer && pos == B) code = S(KC_RBRC);
                 if (layer == 2 && pos == W) code = KC_7;
                 if (layer == 2 && pos == S) code = LSFT_T(KC_4);
-                if (layer == 2 && pos == Space) code = KC_BSPC;
+                if (layer == 2 && pos == Space) code = KC_SPC;
                 // Layer4 activation stands in for mouse motion; no sensor mock.
                 if (layer == 4 && pos == C) code = KC_BTN1;
                 add_key(KeymapKey(layer, pos % MATRIX_COLS, pos / MATRIX_COLS, code));

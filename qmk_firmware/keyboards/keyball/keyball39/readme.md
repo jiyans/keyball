@@ -43,6 +43,9 @@ Only this key disables quick-tap repeat: tapping Space and then quickly
 pressing/holding it starts a fresh layer-hold decision rather than forcing
 another space. Two deliberate taps still produce two spaces.
 
+On layer 2, Space types a plain space, comma and period keep their base-layer
+positions, and the LANG2 thumb key types Backspace.
+
 Tap-then-hold no longer auto-repeats spaces; other keys retain their existing
 quick-tap repeat behavior. Shift and LANG1 policies are independent of this change.
 
