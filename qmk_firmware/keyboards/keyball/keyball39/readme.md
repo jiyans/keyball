@@ -49,6 +49,24 @@ positions, and the LANG2 thumb key types Backspace.
 Tap-then-hold no longer auto-repeats spaces; other keys retain their existing
 quick-tap repeat behavior. Shift and LANG1 policies are independent of this change.
 
+## `jjs` keymap: LANG1 navigation
+
+Hold LANG1 for right-hand navigation:
+
+| Base position | Action |
+| --- | --- |
+| H | Home |
+| J | Page Down |
+| K | Page Up |
+| L | End |
+
+M carries the `S(KC_INT1)` symbol previously on H; comma types comma.
+The Space/number layer retains its H/J/K/L arrow keys.
+
+Automatic mouse layer 4 leaves H/J/K/L transparent, so it does not override
+these navigation keys. On the mouse layer, tap I for middle-click or hold I
+while moving the trackball to scroll. K has no separate mouse-button binding.
+
 ## `jjs` keymap: LANG1 and one-shot function keys
 
 The LANG1 thumb has three actions:
