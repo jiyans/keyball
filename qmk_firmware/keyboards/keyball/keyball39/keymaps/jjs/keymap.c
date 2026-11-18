@@ -23,16 +23,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "lang1_fn.h"
 #include "tap_hold.h"
 
+// Both keys tap a middle click. Holding BTN3_SCRL scrolls with the wheel;
+// holding BTN3_BTN8 holds button 8, which Sway turns into continuous scrolling.
 enum custom_keycodes {
     BTN3_SCRL = KEYBALL_SAFE_RANGE,
+    BTN3_BTN8,
 };
 
-static bool     btn3_scroll_held;
+static uint16_t btn3_held; // Held BTN3_* keycode, or 0.
 static bool     btn3_scroll_used;
 static uint16_t btn3_scroll_timer;
 
 void scroll_bridge_on_motion(void) {
-    if (btn3_scroll_held) {
+    if (btn3_held) {
         btn3_scroll_used = true;
     }
 }
@@ -89,7 +92,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
   // Transparent typing layer automatically enabled by trackball movement.
   [4] = LAYOUT_universal(
-    _______  , _______  , _______  , _______  , _______  ,                            _______  , KC_BTN1  , BTN3_SCRL, KC_BTN2  , _______  ,
+    _______  , _______  , _______  , _______  , _______  ,                            _______  , KC_BTN1  , BTN3_BTN8, KC_BTN2  , BTN3_SCRL,
     _______  , _______  , _______  , _______  , _______  ,                            _______  , _______  , _______  , _______  , _______  ,
     _______  , _______  , _______  , _______  , _______  ,                            _______  , _______  , _______  , _______  , _______  ,
     _______  , _______  , _______  , _______  , _______  , _______  ,      _______  , _______  , _______  , _______  , _______  , _______
@@ -118,20 +121,25 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
     }
 
-    if (keycode != BTN3_SCRL) {
+    if (keycode != BTN3_SCRL && keycode != BTN3_BTN8) {
         return true;
     }
 
     if (record->event.pressed) {
-        btn3_scroll_held  = true;
+        btn3_held         = keycode;
         btn3_scroll_used  = false;
         btn3_scroll_timer = timer_read();
-        keyball_set_scroll_mode(true);
+        if (keycode == BTN3_SCRL) {
+            keyball_set_scroll_mode(true);
+        } else {
+            register_code(KC_BTN8);
+        }
     } else {
         bool tapped = !btn3_scroll_used && timer_elapsed(btn3_scroll_timer) < TAPPING_TERM;
 
-        btn3_scroll_held = false;
+        btn3_held = 0;
         keyball_set_scroll_mode(layer_state_is(3));
+        unregister_code(KC_BTN8);
         if (tapped) {
             tap_code(KC_BTN3);
         }
@@ -141,11 +149,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool is_mouse_record_user(uint16_t keycode, keyrecord_t *record) {
-    return keycode == BTN3_SCRL;
+    return keycode == BTN3_SCRL || keycode == BTN3_BTN8;
 }
 
 report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
-    if (btn3_scroll_held && (mouse_report.v != 0 || mouse_report.h != 0)) {
+    if (btn3_held && (mouse_report.x || mouse_report.y || mouse_report.v || mouse_report.h)) {
         btn3_scroll_used = true;
     }
     return mouse_report;
@@ -153,7 +161,7 @@ report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     // Auto enable scroll mode whenever layer 3 is active.
-    keyball_set_scroll_mode(btn3_scroll_held || layer_state_cmp(state, 3));
+    keyball_set_scroll_mode(btn3_held == BTN3_SCRL || layer_state_cmp(state, 3));
     return state;
 }
 

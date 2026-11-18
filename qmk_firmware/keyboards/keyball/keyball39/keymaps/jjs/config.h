@@ -34,6 +34,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #define KEYBALL_CPI_DEFAULT 1000
 #define KEYBALL_SCROLL_DIV_DEFAULT 5
+// Frees flash for the BTN3_BTN8 tap/hold key.
+#define KEYBALL_SCROLLBALL_INHIVITOR 0
 
 #define POINTING_DEVICE_HIRES_SCROLL_ENABLE
 #define POINTING_DEVICE_HIRES_SCROLL_MULTIPLIER 16
