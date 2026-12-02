@@ -126,6 +126,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     if (record->event.pressed) {
+        // On macOS, I uses P's wheel scrolling instead of Sway's button 8.
+        if (keycode == BTN3_BTN8 && detected_host_os() == OS_MACOS) {
+            keycode = BTN3_SCRL;
+        }
         btn3_held         = keycode;
         btn3_scroll_used  = false;
         btn3_scroll_timer = timer_read();
